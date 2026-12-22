@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notes App — FSD Mini Project #13</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>Notes App</h1>
+        <p class="subtitle">FSD Mini Project #13 &bull; Node.js, Express &amp; MongoDB</p>
+      </div>
+      <span class="badge" id="totalCountBadge">0 Notes</span>
+    </header>
+
+    <!-- Status / Error Toast -->
+    <div id="statusMessage" class="status-message hidden" role="alert"></div>
+
+    <main class="layout">
+      <!-- Left: Create / Edit Note Form -->
+      <section class="card form-card">
+        <h2 id="formTitle">Create a Note</h2>
+        <form id="noteForm">
+          <input type="hidden" id="noteId" />
+
+          <div class="form-group">
+            <label for="title">Title <span class="hint">(max 100 chars)</span></label>
+            <input
+              type="text"
+              id="title"
+              name="title"
+              maxlength="100"
+              placeholder="e.g., DBMS Unit 1 Notes"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="content">Content</label>
+            <textarea
+              id="content"
+              name="content"
+              rows="6"
+              placeholder="Write your note here..."
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submitBtn">Save Note</button>
+            <button type="button" class="btn btn-secondary hidden" id="cancelEditBtn">
+              Cancel Edit
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right: Search + Notes List + Pagination -->
+      <section class="notes-section">
+        <div class="toolbar">
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search notes by title or content..."
+            aria-label="Search notes"
+          />
+          <button type="button" class="btn btn-secondary" id="clearSearchBtn">Clear</button>
+        </div>
+
+        <div id="notesList" class="notes-list">
+          <!-- Notes are rendered here by app.js -->
+        </div>
+
+        <div class="pagination" id="pagination">
+          <button type="button" class="btn btn-secondary" id="prevPageBtn">Previous</button>
+          <span id="pageInfo">Page 1 of 1</span>
+          <button type="button" class="btn btn-secondary" id="nextPageBtn">Next</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

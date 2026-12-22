@@ -29,6 +29,18 @@ const errorHandler = (err, req, res, next) => {
     message = messages.join(', ');
   }
 
+  // Handle Multer upload errors
+  if (err.name === 'MulterError') {
+    statusCode = 400;
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      message = 'File is too large (max 5 MB images, 20 MB audio, 50 MB videos)';
+    } else if (err.code === 'LIMIT_FILE_COUNT') {
+      message = 'Too many files uploaded at once (max 10)';
+    } else {
+      message = err.message;
+    }
+  }
+
   // Handle malformed JSON in request body
   if (err.type === 'entity.parse.failed') {
     statusCode = 400;

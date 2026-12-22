@@ -1,87 +1,272 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Notes App — FSD Mini Project #13</title>
+  <title>Notes — Personal Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="container">
-    <header class="header">
-      <div>
-        <h1>Notes App</h1>
-        <p class="subtitle">FSD Mini Project #13 &bull; Node.js, Express &amp; MongoDB</p>
-      </div>
-      <span class="badge" id="totalCountBadge">0 Notes</span>
-    </header>
+  <!-- Soft Amber Ambient Blobs for Glassmorphism -->
+  <div class="bg-blobs" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+  <div class="paper-grain" aria-hidden="true"></div>
 
-    <!-- Status / Error Toast -->
-    <div id="statusMessage" class="status-message hidden" role="alert"></div>
-
-    <main class="layout">
-      <!-- Left: Create / Edit Note Form -->
-      <section class="card form-card">
-        <h2 id="formTitle">Create a Note</h2>
-        <form id="noteForm">
-          <input type="hidden" id="noteId" />
-
-          <div class="form-group">
-            <label for="title">Title <span class="hint">(max 100 chars)</span></label>
-            <input
-              type="text"
-              id="title"
-              name="title"
-              maxlength="100"
-              placeholder="e.g., DBMS Unit 1 Notes"
-              required
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="content">Content</label>
-            <textarea
-              id="content"
-              name="content"
-              rows="6"
-              placeholder="Write your note here..."
-              required
-            ></textarea>
-          </div>
-
-          <div class="form-actions">
-            <button type="submit" class="btn btn-primary" id="submitBtn">Save Note</button>
-            <button type="button" class="btn btn-secondary hidden" id="cancelEditBtn">
-              Cancel Edit
+  <div class="app-shell">
+    <!-- Left Sidebar (Sticky full-screen height; Top bar on mobile) -->
+    <aside class="sidebar glass">
+      <div class="sidebar-top">
+        <div class="brand-row">
+          <h1 class="app-title">Notes</h1>
+          <div class="brand-actions">
+            <button type="button" class="btn btn-icon" id="cmdPaletteBtn" title="Command palette (Ctrl+K)" aria-label="Open command palette">
+              <span>&#8984;K</span>
+            </button>
+            <button type="button" class="btn btn-icon" id="themeToggleBtn" title="Toggle theme" aria-label="Toggle theme">
+              <span id="themeIcon">☀️</span>
             </button>
           </div>
-        </form>
-      </section>
+        </div>
 
-      <!-- Right: Search + Notes List + Pagination -->
-      <section class="notes-section">
-        <div class="toolbar">
+        <button type="button" class="btn btn-primary new-note-btn" id="newNoteBtn">
+          + New note
+        </button>
+
+        <div class="search-box">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
           <input
             type="search"
             id="searchInput"
-            placeholder="Search notes by title or content..."
+            placeholder="Search journal... (/)"
             aria-label="Search notes"
           />
-          <button type="button" class="btn btn-secondary" id="clearSearchBtn">Clear</button>
+          <button type="button" id="clearSearchBtn" class="clear-btn hidden" title="Clear search" aria-label="Clear search">&times;</button>
         </div>
 
-        <div id="notesList" class="notes-list">
-          <!-- Notes are rendered here by app.js -->
+        <!-- Hashtags List -->
+        <div class="sidebar-section" id="tagsSection">
+          <div class="sidebar-section-header">
+            <span>Tags</span>
+            <button type="button" id="clearTagBtn" class="text-link hidden">Clear</button>
+          </div>
+          <div id="tagsList" class="tags-list">
+            <span class="muted-empty">No #tags yet</span>
+          </div>
         </div>
 
-        <div class="pagination" id="pagination">
-          <button type="button" class="btn btn-secondary" id="prevPageBtn">Previous</button>
-          <span id="pageInfo">Page 1 of 1</span>
-          <button type="button" class="btn btn-secondary" id="nextPageBtn">Next</button>
+        <!-- 12-Week Writing Activity Heatmap -->
+        <div class="sidebar-section">
+          <div class="sidebar-section-header">
+            <span>Activity</span>
+            <button type="button" id="clearDateBtn" class="text-link hidden">Clear day</button>
+            <span id="heatmapPeriodLabel" class="muted-label">12 weeks</span>
+          </div>
+          <div id="activityHeatmap" class="heatmap-grid" aria-label="Writing activity over last 12 weeks"></div>
         </div>
+      </div>
+    </aside>
+
+    <!-- Main Journal Area -->
+    <div class="main-area">
+      <header class="journal-header">
+        <div>
+          <h2 class="greeting" id="greetingText">Good afternoon.</h2>
+          <p class="journal-meta">
+            <span id="todayDate"></span>
+            <span class="meta-sep">&middot;</span>
+            <span id="totalCountBadge">0</span> notes
+            <span class="meta-sep">&middot;</span>
+            Showing <span id="showingRange">0</span>
+            <span id="activeTagIndicator" class="active-filter-pill hidden"></span>
+            <span id="activeDateIndicator" class="active-filter-pill hidden"></span>
+          </p>
+        </div>
+
+        <div class="view-controls">
+          <label class="select-wrap">
+            <span>Per page</span>
+            <select id="limitSelect" aria-label="Notes per page">
+              <option value="6" selected>6</option>
+              <option value="9">9</option>
+              <option value="12">12</option>
+            </select>
+          </label>
+
+          <div class="segmented-control" role="group" aria-label="View mode">
+            <button type="button" class="seg-btn active" id="gridViewBtn" title="Masonry grid view">Grid</button>
+            <button type="button" class="seg-btn" id="listViewBtn" title="List view">List</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Pinned Notes Section -->
+      <section id="pinnedSection" class="pinned-section hidden" aria-label="Pinned notes">
+        <div class="section-label">Pinned</div>
+        <div id="pinnedList" class="notes-masonry"></div>
       </section>
-    </main>
+
+      <!-- Notes Masonry / List -->
+      <main id="notesSection">
+        <div id="notesSectionLabel" class="section-label hidden">All entries</div>
+        <div id="notesList" class="notes-masonry" aria-live="polite"></div>
+      </main>
+
+      <!-- Pagination (hidden when only 1 page) -->
+      <nav class="pagination hidden" id="pagination" aria-label="Pagination">
+        <button type="button" class="btn btn-secondary" id="prevPageBtn">Previous</button>
+        <span id="pageInfo" class="page-info">Page 1 of 1</span>
+        <button type="button" class="btn btn-secondary" id="nextPageBtn">Next</button>
+      </nav>
+    </div>
   </div>
+
+  <!-- Full-Screen Distraction-Free Editor -->
+  <div id="noteModal" class="editor-overlay glass hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <form id="noteForm" class="editor-shell">
+      <input type="hidden" id="noteId" />
+
+      <div class="editor-topbar">
+        <div class="editor-topbar-left">
+          <button type="button" class="btn btn-secondary" id="closeNoteModalBtn">&larr; Back</button>
+          <span class="editor-label" id="modalTitle">New entry</span>
+        </div>
+        <div class="editor-topbar-right">
+          <input
+            type="file"
+            id="mediaFileInput"
+            class="hidden"
+            multiple
+            accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mp3,.wav,.m4a,.ogg,image/*,video/*,audio/*"
+          />
+          <button type="button" class="btn btn-secondary" id="attachMediaBtn" title="Attach image, video, or audio">
+            Attach
+          </button>
+          <button type="button" class="btn btn-secondary" id="micRecordBtn" title="Record voice note">
+            🎙 Record
+          </button>
+          <div class="reminder-picker-wrap" title="Optional reminder alarm">
+            <span class="bell-icon" aria-hidden="true">🔔</span>
+            <input type="datetime-local" id="reminderInput" aria-label="Reminder date and time" />
+            <button type="button" id="clearReminderBtn" class="clear-inline-btn hidden" title="Clear reminder">&times;</button>
+          </div>
+          <span class="editor-stats" id="contentStats">0 words &middot; 0 chars</span>
+          <button type="button" class="btn btn-danger hidden" id="editorDeleteBtn">Delete</button>
+          <button type="submit" class="btn btn-primary" id="submitBtn" title="Save (Ctrl+Enter)">Save note</button>
+        </div>
+      </div>
+
+      <div class="editor-canvas" id="editorCanvas">
+        <!-- Voice Note Recorder Bar -->
+        <div id="voiceRecorderBar" class="voice-recorder glass hidden">
+          <div class="recorder-left">
+            <span class="rec-dot" id="recDot"></span>
+            <span id="recordTimer" class="record-timer">00:00</span>
+            <canvas id="voiceWaveform" class="voice-waveform" width="180" height="32" aria-hidden="true"></canvas>
+          </div>
+          <div class="recorder-actions" id="recorderLiveActions">
+            <button type="button" class="btn btn-secondary" id="pauseRecordBtn">Pause</button>
+            <button type="button" class="btn btn-primary" id="stopRecordBtn">Stop</button>
+            <button type="button" class="btn btn-danger" id="discardRecordBtn">Delete</button>
+          </div>
+          <div class="recorder-actions hidden" id="recorderPreviewActions">
+            <div id="recorderPreviewPlayer" class="recorder-preview-player"></div>
+            <button type="button" class="btn btn-primary" id="attachRecordingBtn">Attach</button>
+            <button type="button" class="btn btn-danger" id="discardPreviewBtn">Delete</button>
+          </div>
+        </div>
+
+        <!-- Upload Progress Bar -->
+        <div id="uploadProgressWrap" class="upload-progress-wrap hidden">
+          <div class="upload-progress-track">
+            <div id="uploadProgressBar" class="upload-progress-bar"></div>
+          </div>
+          <span id="uploadProgressText" class="upload-progress-text">Uploading 0%</span>
+        </div>
+
+        <div class="editor-title-row">
+          <input
+            type="text"
+            id="title"
+            name="title"
+            class="editor-title-input"
+            maxlength="100"
+            placeholder="Untitled entry..."
+            required
+          />
+          <span class="char-counter" id="titleCounter">0 / 100</span>
+        </div>
+        <div id="editorTimestamps" class="editor-timestamps hidden"></div>
+        <textarea
+          id="content"
+          name="content"
+          class="editor-body-input"
+          placeholder="Start writing... (Drop media, paste images, use #tags, or Ctrl+Enter to save)"
+          required
+        ></textarea>
+
+        <!-- Editor Media Gallery -->
+        <div id="editorMediaGallery" class="editor-media-gallery hidden"></div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Command Palette (Ctrl+K) -->
+  <div id="commandPalette" class="palette-backdrop hidden" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="palette-card glass">
+      <div class="palette-input-row">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          type="text"
+          id="paletteInput"
+          placeholder="Search notes or run a command..."
+          autocomplete="off"
+        />
+        <kbd class="kbd-hint">Esc</kbd>
+      </div>
+      <div id="paletteResults" class="palette-results" role="listbox"></div>
+    </div>
+  </div>
+
+  <!-- Reminder Alarm Modal -->
+  <div id="alarmModal" class="palette-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="alarmTitle">
+    <div class="alarm-card glass">
+      <div class="alarm-badge">🔔 Reminder</div>
+      <h2 id="alarmTitle" class="alarm-heading">Note Reminder</h2>
+      <p id="alarmPreview" class="alarm-preview"></p>
+      <p id="alarmTimeLabel" class="alarm-time"></p>
+      <div class="alarm-actions">
+        <button type="button" class="btn btn-secondary" id="snoozeAlarmBtn">Snooze 10 min</button>
+        <button type="button" class="btn btn-primary" id="dismissAlarmBtn">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Media Lightbox -->
+  <div id="mediaLightbox" class="lightbox-backdrop hidden" role="dialog" aria-modal="true" aria-label="Media preview">
+    <button type="button" class="lightbox-close" id="closeLightboxBtn" aria-label="Close preview">&times;</button>
+    <div id="lightboxContent" class="lightbox-content"></div>
+  </div>
+
+  <!-- Floating Glass Heatmap Tooltip -->
+  <div id="heatmapTooltip" class="heatmap-tooltip glass hidden" role="tooltip"></div>
+
+  <!-- Toast Container (includes 5s Undo Delete toasts) -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script src="app.js"></script>
 </body>

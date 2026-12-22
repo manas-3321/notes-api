@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Note = require('../models/Note');
+const { SIZE_LIMITS, classifyFile, deleteFilesByUrls } = require('../middleware/upload');
 
 /**
  * Helper to validate title and content from the request body.
@@ -19,12 +20,112 @@ const validateNoteInput = (title, content) => {
 };
 
 /**
+ * Sanitizes incoming attachments array from client request body.
+ */
+const sanitizeAttachments = (attachments) => {
+  if (!Array.isArray(attachments)) return [];
+  return attachments
+    .filter(
+      (a) =>
+        a &&
+        typeof a.url === 'string' &&
+        a.url.startsWith('/uploads/') &&
+        ['image', 'video', 'audio'].includes(a.type) &&
+        typeof a.name === 'string' &&
+        typeof a.size === 'number'
+    )
+    .map((a) => ({
+      url: a.url,
+      type: a.type,
+      name: a.name.slice(0, 200),
+      size: a.size,
+      duration: typeof a.duration === 'number' && Number.isFinite(a.duration) ? a.duration : null,
+    }));
+};
+
+/**
+ * @desc    Upload media attachments (images, videos, audio)
+ * @route   POST /api/notes/upload
+ */
+const uploadFiles = async (req, res, next) => {
+  try {
+    const files = req.files || [];
+    if (files.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'No files were uploaded',
+        data: null,
+      });
+    }
+
+    const uploadedUrls = files.map((f) => `/uploads/${f.filename}`);
+    const result = [];
+
+    for (const file of files) {
+      const category = classifyFile(file.mimetype, file.originalname);
+      const maxBytes = SIZE_LIMITS[category];
+      if (!category || file.size > maxBytes) {
+        deleteFilesByUrls(uploadedUrls);
+        const maxMb = Math.round(maxBytes / (1024 * 1024));
+        return res.status(400).json({
+          success: false,
+          message: `"${file.originalname}" exceeds the ${maxMb} MB limit for ${category || 'this'} files`,
+          data: null,
+        });
+      }
+
+      result.push({
+        url: `/uploads/${file.filename}`,
+        type: category,
+        name: file.originalname,
+        size: file.size,
+        duration: null,
+      });
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: 'Files uploaded successfully',
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc    Delete an uploaded file (when removed before saving)
+ * @route   DELETE /api/notes/upload/:filename
+ */
+const deleteUploadedFile = async (req, res, next) => {
+  try {
+    const { filename } = req.params;
+    if (!filename || filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid filename',
+        data: null,
+      });
+    }
+
+    deleteFilesByUrls([`/uploads/${filename}`]);
+    return res.status(200).json({
+      success: true,
+      message: 'File deleted',
+      data: null,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
  * @desc    Create a new note
  * @route   POST /api/notes
  */
 const createNote = async (req, res, next) => {
   try {
-    const { title, content } = req.body;
+    const { title, content, reminderAt, attachments } = req.body;
 
     // Validate required fields
     const validationError = validateNoteInput(title, content);
@@ -36,9 +137,23 @@ const createNote = async (req, res, next) => {
       });
     }
 
+    let parsedReminder = null;
+    if (reminderAt) {
+      parsedReminder = new Date(reminderAt);
+      if (Number.isNaN(parsedReminder.getTime())) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid reminderAt date format',
+          data: null,
+        });
+      }
+    }
+
     const note = await Note.create({
       title: title.trim(),
       content: content.trim(),
+      reminderAt: parsedReminder,
+      attachments: sanitizeAttachments(attachments),
     });
 
     return res.status(201).json({
@@ -57,15 +172,12 @@ const createNote = async (req, res, next) => {
  */
 const getNotes = async (req, res, next) => {
   try {
-    // Parse pagination values with safe defaults
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 10));
     const search = (req.query.search || '').trim();
 
-    // Build case-insensitive search filter on title OR content
     const filter = {};
     if (search) {
-      // Escape special regex characters so inputs like "C++" work safely
       const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       filter.$or = [
         { title: { $regex: escapedSearch, $options: 'i' } },
@@ -75,11 +187,10 @@ const getNotes = async (req, res, next) => {
 
     const skip = (page - 1) * limit;
 
-    // Run count and find queries in parallel for better performance
     const [total, notes] = await Promise.all([
       Note.countDocuments(filter),
       Note.find(filter)
-        .sort({ createdAt: -1 }) // Newest notes first
+        .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit),
     ]);
@@ -110,7 +221,6 @@ const getNoteById = async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    // Reject invalid MongoDB ObjectId formats early
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
         success: false,
@@ -145,7 +255,7 @@ const getNoteById = async (req, res, next) => {
 const updateNote = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { title, content } = req.body;
+    const { title, content, reminderAt, attachments } = req.body;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
@@ -164,20 +274,53 @@ const updateNote = async (req, res, next) => {
       });
     }
 
-    // new: true returns the updated document; runValidators: true enforces schema rules
-    const updatedNote = await Note.findByIdAndUpdate(
-      id,
-      { title: title.trim(), content: content.trim() },
-      { new: true, runValidators: true }
-    );
-
-    if (!updatedNote) {
+    const existing = await Note.findById(id);
+    if (!existing) {
       return res.status(404).json({
         success: false,
         message: 'Note not found',
         data: null,
       });
     }
+
+    const updatePayload = {
+      title: title.trim(),
+      content: content.trim(),
+    };
+
+    if (reminderAt !== undefined) {
+      if (reminderAt === null || reminderAt === '') {
+        updatePayload.reminderAt = null;
+      } else {
+        const parsedReminder = new Date(reminderAt);
+        if (Number.isNaN(parsedReminder.getTime())) {
+          return res.status(400).json({
+            success: false,
+            message: 'Invalid reminderAt date format',
+            data: null,
+          });
+        }
+        updatePayload.reminderAt = parsedReminder;
+      }
+    }
+
+    if (attachments !== undefined) {
+      const nextAttachments = sanitizeAttachments(attachments);
+      const nextUrls = new Set(nextAttachments.map((a) => a.url));
+      const removedUrls = (existing.attachments || [])
+        .map((a) => a.url)
+        .filter((url) => !nextUrls.has(url));
+      if (removedUrls.length > 0) {
+        deleteFilesByUrls(removedUrls);
+      }
+      updatePayload.attachments = nextAttachments;
+    }
+
+    const updatedNote = await Note.findByIdAndUpdate(
+      id,
+      updatePayload,
+      { new: true, runValidators: true }
+    );
 
     return res.status(200).json({
       success: true,
@@ -190,7 +333,7 @@ const updateNote = async (req, res, next) => {
 };
 
 /**
- * @desc    Delete a note by ID
+ * @desc    Delete a note by ID (and remove its uploaded files)
  * @route   DELETE /api/notes/:id
  */
 const deleteNote = async (req, res, next) => {
@@ -214,6 +357,10 @@ const deleteNote = async (req, res, next) => {
       });
     }
 
+    if (Array.isArray(deletedNote.attachments) && deletedNote.attachments.length > 0) {
+      deleteFilesByUrls(deletedNote.attachments.map((a) => a.url));
+    }
+
     return res.status(200).json({
       success: true,
       message: 'Note deleted successfully',
@@ -225,6 +372,8 @@ const deleteNote = async (req, res, next) => {
 };
 
 module.exports = {
+  uploadFiles,
+  deleteUploadedFile,
   createNote,
   getNotes,
   getNoteById,

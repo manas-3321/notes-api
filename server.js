@@ -15,6 +15,7 @@ const app = express();
 app.use(cors()); // Enable Cross-Origin Resource Sharing
 app.use(express.json()); // Parse incoming JSON request bodies
 app.use(express.static(path.join(__dirname, 'public'))); // Serve frontend files
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'))); // Serve uploaded media files
 
 // API health check route
 app.get('/api/health', (req, res) => {

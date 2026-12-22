@@ -1,5 +1,16 @@
 const mongoose = require('mongoose');
 
+const attachmentSchema = new mongoose.Schema(
+  {
+    url: { type: String, required: true },
+    type: { type: String, enum: ['image', 'video', 'audio'], required: true },
+    name: { type: String, required: true },
+    size: { type: Number, required: true },
+    duration: { type: Number, default: null },
+  },
+  { _id: false }
+);
+
 // Define the structure (schema) of a Note document in MongoDB
 const noteSchema = new mongoose.Schema(
   {
@@ -13,6 +24,14 @@ const noteSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Content is required'],
       trim: true,
+    },
+    reminderAt: {
+      type: Date,
+      default: null,
+    },
+    attachments: {
+      type: [attachmentSchema],
+      default: [],
     },
   },
   {

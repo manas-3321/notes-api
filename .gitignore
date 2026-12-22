@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# Uploaded media files
+uploads/
+
 # Environment variables
 .env
 

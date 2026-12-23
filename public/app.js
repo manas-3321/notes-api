@@ -206,7 +206,12 @@ async function apiFetch(method, url, body = null) {
     options.body = JSON.stringify(body);
   }
   const res = await fetch(url, options);
-  const data = await res.json();
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = { success: false, message: `Server returned HTTP ${res.status}`, data: null };
+  }
   return { res, data };
 }
 

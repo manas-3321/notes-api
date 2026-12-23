@@ -1718,6 +1718,26 @@ function clearAskChat() {
   clearAskChatBtn.classList.add('hidden');
 }
 
+async function openNoteFromAsk(noteId) {
+  let note = allNotes.find((n) => n._id === noteId);
+  if (!note) {
+    try {
+      const { res, data } = await apiFetch('GET', `${API_URL}/${noteId}`);
+      if (res.ok && data?.data) {
+        note = data.data;
+      }
+    } catch {
+      note = null;
+    }
+  }
+  if (!note) {
+    showToast('That note could not be found (it may have been deleted).', 'error');
+    return;
+  }
+  closeAskPanel();
+  openNoteModal(note);
+}
+
 // Initial Boot
 updateGreeting();
 loadAllNotes();

@@ -9,3 +9,8 @@ A full-stack personal journal and notes application with glassmorphism UI, media
 - **Reminders & Alarms**: Schedule optional `datetime-local` reminders with Web Audio chimes, browser notifications, snooze, and dismiss.
 - **Ask Your Notes (AI)**: Glass chat panel (accessible from the sidebar or `Ctrl+K` command palette) that answers questions strictly from your saved text notes, dates, and reminders, with clickable source links.
 - **Dark & Light Themes**: Warm amber glassmorphism in both dark and light modes, responsive down to mobile widths.
+
+## Tech Stack
+- **Backend**: Node.js, Express 4, MongoDB, Mongoose, Multer, dotenv, cors
+- **Frontend**: Vanilla HTML5, CSS3 (Glassmorphism), JavaScript (ES6+), Web Audio API, MediaRecorder API
+- **AI**: Google Gemini API (`generateContent` via `fetch`, server-side only)

@@ -19,6 +19,8 @@ const validateNoteInput = (title, content) => {
   return null;
 };
 
+const SAFE_UPLOAD_URL_RE = /^\/uploads\/[a-zA-Z0-9._-]+$/;
+
 /**
  * Sanitizes incoming attachments array from client request body.
  */

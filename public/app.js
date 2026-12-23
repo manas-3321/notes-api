@@ -1521,6 +1521,7 @@ function closeCommandPalette() {
 function renderPaletteItems(query) {
   const q = query.trim().toLowerCase();
   const actions = [
+    { label: 'Ask your notes', type: 'AI', run: openAskPanel },
     { label: 'New note', type: 'Action', run: () => openNoteModal() },
     { label: 'Toggle Dark / Light theme', type: 'Theme', run: toggleTheme },
     {

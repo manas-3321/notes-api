@@ -15,4 +15,42 @@ const formatDateForPrompt = (value) => {
   return date.toISOString();
 };
 
+/**
+ * Build a bounded, text-only context block from saved notes.
+ * Excludes any media attachments and truncates long notes to stay within token budgets.
+ */
+const buildNotesContext = (notes) => {
+  const blocks = [];
+  let totalChars = 0;
+
+  for (const note of notes) {
+    const id = String(note._id);
+    const title = (note.title || 'Untitled').trim();
+    const rawContent = (note.content || '').trim();
+    const content =
+      rawContent.length > MAX_NOTE_CONTENT_CHARS
+        ? `${rawContent.slice(0, MAX_NOTE_CONTENT_CHARS)}... [truncated]`
+        : rawContent;
+
+    const block = [
+      `[NOTE id="${id}"]`,
+      `Title: ${title}`,
+      `Created: ${formatDateForPrompt(note.createdAt)}`,
+      `Updated: ${formatDateForPrompt(note.updatedAt)}`,
+      `Reminder: ${formatDateForPrompt(note.reminderAt)}`,
+      `Content: ${content}`,
+      `[/NOTE]`,
+    ].join('\n');
+
+    if (totalChars + block.length > MAX_NOTES_CONTEXT_CHARS) {
+      break;
+    }
+
+    blocks.push(block);
+    totalChars += block.length;
+  }
+
+  return blocks.join('\n\n');
+};
+
 module.exports = {};

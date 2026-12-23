@@ -53,4 +53,42 @@ const buildNotesContext = (notes) => {
   return blocks.join('\n\n');
 };
 
-module.exports = {};
+/**
+ * POST /api/ask
+ * Answers a user question using only their saved text notes via the Gemini API.
+ */
+const askNotes = async (req, res, next) => {
+  try {
+    const rawQuestion = typeof req.body?.question === 'string' ? req.body.question.trim() : '';
+
+    if (!rawQuestion) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please enter a question to ask your notes.',
+        data: null,
+      });
+    }
+
+    if (rawQuestion.length > MAX_QUESTION_LENGTH) {
+      return res.status(400).json({
+        success: false,
+        message: `Question is too long (maximum ${MAX_QUESTION_LENGTH} characters).`,
+        data: null,
+      });
+    }
+
+    const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+    if (!apiKey) {
+      return res.status(503).json({
+        success: false,
+        message:
+          'AI assistant is not configured. Add GEMINI_API_KEY to your server .env file and restart the server.',
+        data: null,
+      });
+    }
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { askNotes };

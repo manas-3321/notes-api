@@ -40,6 +40,7 @@ let recordAudioCtx = null;
 let pendingVoiceBlob = null;
 let pendingVoiceExt = 'webm';
 let pendingVoiceDuration = 0;
+let pendingVoicePreviewUrl = null;
 
 // DOM Elements
 const greetingText = document.getElementById('greetingText');
@@ -1022,6 +1023,10 @@ function resetVoiceRecorderUI() {
   mediaRecorder = null;
   recordedChunks = [];
   pendingVoiceBlob = null;
+  if (pendingVoicePreviewUrl) {
+    URL.revokeObjectURL(pendingVoicePreviewUrl);
+    pendingVoicePreviewUrl = null;
+  }
   recordSeconds = 0;
   recordTimer.textContent = '00:00';
   recDot.classList.remove('paused');
@@ -1096,9 +1101,12 @@ micRecordBtn.addEventListener('click', async () => {
     pendingVoiceBlob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
     pendingVoiceDuration = recordSeconds;
 
-    const previewUrl = URL.createObjectURL(pendingVoiceBlob);
+    if (pendingVoicePreviewUrl) {
+      URL.revokeObjectURL(pendingVoicePreviewUrl);
+    }
+    pendingVoicePreviewUrl = URL.createObjectURL(pendingVoiceBlob);
     recorderPreviewPlayer.innerHTML = '';
-    const { element } = createCustomAudioPlayer(previewUrl, pendingVoiceDuration);
+    const { element } = createCustomAudioPlayer(pendingVoicePreviewUrl, pendingVoiceDuration);
     recorderPreviewPlayer.appendChild(element);
 
     recorderLiveActions.classList.add('hidden');

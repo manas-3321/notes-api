@@ -29,6 +29,7 @@ app.get('/api/health', (req, res) => {
 
 // Mount Notes API routes
 app.use('/api/notes', noteRoutes);
+app.use('/api/ask', askRoutes);
 
 // 404 and global error-handling middleware (must be registered after routes)
 app.use(notFound);

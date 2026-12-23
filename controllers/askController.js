@@ -86,6 +86,7 @@ const askNotes = async (req, res, next) => {
         data: null,
       });
     }
+
     // Fetch text-only fields; never load or send media attachments
     const notes = await Note.find()
       .sort({ updatedAt: -1 })
@@ -102,6 +103,7 @@ const askNotes = async (req, res, next) => {
         },
       });
     }
+
     const noteMap = new Map(notes.map((n) => [String(n._id), n]));
     const notesContext = buildNotesContext(notes);
 
@@ -132,6 +134,7 @@ const askNotes = async (req, res, next) => {
       '',
       `User question: ${rawQuestion}`,
     ].join('\n');
+
     const model = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       model
@@ -216,6 +219,53 @@ const askNotes = async (req, res, next) => {
         data: null,
       });
     }
+
+    const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    if (!rawText) {
+      return res.status(502).json({
+        success: false,
+        message: 'Gemini returned an empty response. Please try rephrasing your question.',
+        data: null,
+      });
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch {
+      parsed = { answer: rawText, sourceIds: [] };
+    }
+
+    const answer =
+      typeof parsed?.answer === 'string' && parsed.answer.trim()
+        ? parsed.answer.trim()
+        : "I couldn't find an answer in your saved notes.";
+
+    const rawSourceIds = Array.isArray(parsed?.sourceIds) ? parsed.sourceIds : [];
+    const seenIds = new Set();
+    const sources = [];
+
+    for (const id of rawSourceIds) {
+      const key = String(id || '').trim();
+      if (!key || seenIds.has(key)) continue;
+      const matchedNote = noteMap.get(key);
+      if (matchedNote) {
+        seenIds.add(key);
+        sources.push({
+          _id: String(matchedNote._id),
+          title: matchedNote.title || 'Untitled',
+        });
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Answer generated from saved notes',
+      data: {
+        answer,
+        sources,
+      },
+    });
   } catch (error) {
     next(error);
   }

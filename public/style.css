@@ -1711,3 +1711,50 @@ body {
   background: rgba(217, 160, 91, 0.12);
   transform: translateY(-1px);
 }
+
+.ask-msg {
+  display: flex;
+  flex-direction: column;
+  max-width: 86%;
+  gap: 8px;
+}
+
+.ask-msg-user {
+  align-self: flex-end;
+}
+
+.ask-msg-ai {
+  align-self: flex-start;
+}
+
+.ask-bubble {
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.ask-msg-user .ask-bubble {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-bottom-right-radius: 4px;
+}
+
+.ask-msg-ai .ask-bubble {
+  background: var(--surface-subtle);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+
+.ask-msg-error .ask-bubble {
+  border-color: rgba(217, 83, 79, 0.45);
+  color: #f4a4a1;
+  background: rgba(217, 83, 79, 0.1);
+}
+
+[data-theme="light"] .ask-msg-error .ask-bubble {
+  color: var(--danger);
+}

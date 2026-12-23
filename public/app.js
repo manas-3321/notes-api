@@ -74,6 +74,7 @@ const pageInfo = document.getElementById('pageInfo');
 const themeToggleBtn = document.getElementById('themeToggleBtn');
 const themeIcon = document.getElementById('themeIcon');
 const newNoteBtn = document.getElementById('newNoteBtn');
+const askNotesBtn = document.getElementById('askNotesBtn');
 const cmdPaletteBtn = document.getElementById('cmdPaletteBtn');
 
 // Full-Screen Editor
@@ -123,6 +124,27 @@ const lightboxContent = document.getElementById('lightboxContent');
 const commandPalette = document.getElementById('commandPalette');
 const paletteInput = document.getElementById('paletteInput');
 const paletteResults = document.getElementById('paletteResults');
+
+// Ask Your Notes Panel
+const askPanel = document.getElementById('askPanel');
+const closeAskPanelBtn = document.getElementById('closeAskPanelBtn');
+const clearAskChatBtn = document.getElementById('clearAskChatBtn');
+const askMessages = document.getElementById('askMessages');
+const askEmptyState = document.getElementById('askEmptyState');
+const askSuggestions = document.getElementById('askSuggestions');
+const askForm = document.getElementById('askForm');
+const askInput = document.getElementById('askInput');
+const askCharCount = document.getElementById('askCharCount');
+const askSubmitBtn = document.getElementById('askSubmitBtn');
+
+let isAsking = false;
+
+const ASK_SUGGESTED_QUESTIONS = [
+  'What reminders do I have coming up?',
+  'Summarize my notes from this week',
+  'What did I write about today?',
+  'List any action items or tasks in my notes',
+];
 
 // Alarm Modal
 const alarmModal = document.getElementById('alarmModal');

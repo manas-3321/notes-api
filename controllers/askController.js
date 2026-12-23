@@ -132,6 +132,90 @@ const askNotes = async (req, res, next) => {
       '',
       `User question: ${rawQuestion}`,
     ].join('\n');
+    const model = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      model
+    )}:generateContent`;
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
+
+    let geminiResponse;
+    try {
+      geminiResponse = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: systemInstruction }],
+          },
+          contents: [
+            {
+              role: 'user',
+              parts: [{ text: userPrompt }],
+            },
+          ],
+          generationConfig: {
+            temperature: 0.2,
+            maxOutputTokens: 1024,
+            responseMimeType: 'application/json',
+          },
+        }),
+        signal: controller.signal,
+      });
+    } catch (fetchErr) {
+      if (fetchErr.name === 'AbortError') {
+        return res.status(504).json({
+          success: false,
+          message: 'The AI request timed out. Please try again.',
+          data: null,
+        });
+      }
+      return res.status(502).json({
+        success: false,
+        message: 'Network error while contacting the Gemini API. Check your internet connection.',
+        data: null,
+      });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
+    let payload = null;
+    try {
+      payload = await geminiResponse.json();
+    } catch {
+      payload = null;
+    }
+
+    if (!geminiResponse.ok) {
+      const apiErrMsg = payload?.error?.message || '';
+      if (geminiResponse.status === 429) {
+        return res.status(429).json({
+          success: false,
+          message: 'Gemini API rate limit reached. Please wait a moment and try again.',
+          data: null,
+        });
+      }
+      if (
+        geminiResponse.status === 401 ||
+        geminiResponse.status === 403 ||
+        (geminiResponse.status === 400 && /api key/i.test(apiErrMsg))
+      ) {
+        return res.status(502).json({
+          success: false,
+          message: 'Gemini API key is invalid or unauthorized. Please check GEMINI_API_KEY in .env.',
+          data: null,
+        });
+      }
+      return res.status(502).json({
+        success: false,
+        message: apiErrMsg || `Gemini API returned an error (HTTP ${geminiResponse.status}).`,
+        data: null,
+      });
+    }
   } catch (error) {
     next(error);
   }

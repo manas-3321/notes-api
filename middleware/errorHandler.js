@@ -41,10 +41,13 @@ const errorHandler = (err, req, res, next) => {
     }
   }
 
-  // Handle malformed JSON in request body
+  // Handle malformed JSON or oversized JSON body
   if (err.type === 'entity.parse.failed') {
     statusCode = 400;
     message = 'Invalid JSON format in request body';
+  } else if (err.type === 'entity.too.large') {
+    statusCode = 413;
+    message = 'Request body is too large (max 100 KB)';
   }
 
   res.status(statusCode).json({

@@ -1663,6 +1663,10 @@ document.addEventListener('keydown', (e) => {
       closeLightbox();
       return;
     }
+    if (!askPanel.classList.contains('hidden')) {
+      closeAskPanel();
+      return;
+    }
     closeCommandPalette();
     closeNoteModal();
   }

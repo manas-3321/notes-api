@@ -1738,6 +1738,64 @@ async function openNoteFromAsk(noteId) {
   openNoteModal(note);
 }
 
+function appendAskMessage({ role, text, sources = [], isError = false }) {
+  askEmptyState.classList.add('hidden');
+  clearAskChatBtn.classList.remove('hidden');
+
+  const wrapper = document.createElement('div');
+  wrapper.className = `ask-msg ${role === 'user' ? 'ask-msg-user' : 'ask-msg-ai'}${isError ? ' ask-msg-error' : ''}`;
+
+  const bubble = document.createElement('div');
+  bubble.className = 'ask-bubble';
+  bubble.textContent = text;
+  wrapper.appendChild(bubble);
+
+  if (role === 'ai' && Array.isArray(sources) && sources.length > 0) {
+    const sourcesRow = document.createElement('div');
+    sourcesRow.className = 'ask-sources';
+
+    const label = document.createElement('span');
+    label.className = 'ask-sources-label';
+    label.textContent = 'Sources:';
+    sourcesRow.appendChild(label);
+
+    sources.forEach((src) => {
+      const linkBtn = document.createElement('button');
+      linkBtn.type = 'button';
+      linkBtn.className = 'ask-source-link';
+      linkBtn.textContent = src.title || 'Untitled';
+      linkBtn.addEventListener('click', () => openNoteFromAsk(src._id));
+      sourcesRow.appendChild(linkBtn);
+    });
+
+    wrapper.appendChild(sourcesRow);
+  }
+
+  askMessages.appendChild(wrapper);
+  askMessages.scrollTop = askMessages.scrollHeight;
+  return wrapper;
+}
+
+function appendAskLoading() {
+  askEmptyState.classList.add('hidden');
+  const wrapper = document.createElement('div');
+  wrapper.className = 'ask-msg ask-msg-ai';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'ask-bubble ask-typing';
+  bubble.setAttribute('aria-label', 'Searching your notes');
+  for (let i = 0; i < 3; i += 1) {
+    const dot = document.createElement('span');
+    dot.className = 'ask-typing-dot';
+    bubble.appendChild(dot);
+  }
+
+  wrapper.appendChild(bubble);
+  askMessages.appendChild(wrapper);
+  askMessages.scrollTop = askMessages.scrollHeight;
+  return wrapper;
+}
+
 // Initial Boot
 updateGreeting();
 loadAllNotes();

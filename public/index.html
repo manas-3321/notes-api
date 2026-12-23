@@ -269,6 +269,21 @@
           <div id="askSuggestions" class="ask-suggestions"></div>
         </div>
       </div>
+
+      <form id="askForm" class="ask-form">
+        <div class="ask-input-wrap">
+          <input
+            type="text"
+            id="askInput"
+            maxlength="500"
+            placeholder="Ask a question about your notes..."
+            autocomplete="off"
+            required
+          />
+          <span id="askCharCount" class="ask-char-count">0 / 500</span>
+        </div>
+        <button type="submit" class="btn btn-primary" id="askSubmitBtn">Ask</button>
+      </form>
     </div>
   </div>
 

@@ -1387,11 +1387,15 @@ snoozeAlarmBtn.addEventListener('click', async () => {
 
   const snoozedAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
   try {
-    await apiFetch('PUT', `${API_URL}/${note._id}`, {
+    const { res, data: result } = await apiFetch('PUT', `${API_URL}/${note._id}`, {
       title: note.title,
       content: note.content,
       reminderAt: snoozedAt,
     });
+    if (!res.ok || !result?.success) {
+      showToast(result?.message || 'Failed to snooze reminder', 'error');
+      return;
+    }
     triggeredAlarmIds.delete(note._id);
     showToast('Snoozed for 10 minutes');
     await loadAllNotes();

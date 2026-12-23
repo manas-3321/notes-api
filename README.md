@@ -1,3 +1,11 @@
 # Notes — Personal Journal & AI Notes App
 
 A full-stack personal journal and notes application with glassmorphism UI, media attachments, voice notes, reminders, and an **Ask your notes** AI assistant powered by Google Gemini.
+
+## Features
+- **Notes CRUD & 5-Second Undo Delete**: Create, edit, and delete notes with instant toast feedback and a 5-second undo window.
+- **Search, `#tags`, Pins & Pagination**: Filter by keyword, hashtag, or 12-week writing activity heatmap day; pin important notes; switch between Masonry Grid and List views with configurable pagination.
+- **Media Attachments & Voice Recorder**: Upload images (max 5 MB), audio (max 20 MB), and video (max 50 MB) via picker, drag-and-drop, or clipboard paste, or record voice notes directly in the browser.
+- **Reminders & Alarms**: Schedule optional `datetime-local` reminders with Web Audio chimes, browser notifications, snooze, and dismiss.
+- **Ask Your Notes (AI)**: Glass chat panel (accessible from the sidebar or `Ctrl+K` command palette) that answers questions strictly from your saved text notes, dates, and reminders, with clickable source links.
+- **Dark & Light Themes**: Warm amber glassmorphism in both dark and light modes, responsive down to mobile widths.

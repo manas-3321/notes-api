@@ -1458,6 +1458,10 @@ function scheduleDelete(note) {
         renderAll();
         return;
       }
+      if (pinnedIds.has(note._id)) {
+        pinnedIds.delete(note._id);
+        savePins();
+      }
       allNotes = allNotes.filter((n) => n._id !== note._id);
       if (pinnedIds.delete(note._id)) savePins();
       renderAll();

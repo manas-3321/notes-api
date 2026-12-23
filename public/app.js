@@ -1412,11 +1412,15 @@ dismissAlarmBtn.addEventListener('click', async () => {
   activeAlarmNote = null;
 
   try {
-    await apiFetch('PUT', `${API_URL}/${note._id}`, {
+    const { res, data: result } = await apiFetch('PUT', `${API_URL}/${note._id}`, {
       title: note.title,
       content: note.content,
       reminderAt: null,
     });
+    if (!res.ok || !result?.success) {
+      showToast(result?.message || 'Failed to dismiss reminder', 'error');
+      return;
+    }
     await loadAllNotes();
   } catch {
     showToast('Failed to dismiss reminder', 'error');

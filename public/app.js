@@ -1677,6 +1677,47 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// --- Ask Your Notes Glass Chat Panel ---
+function renderAskSuggestions() {
+  askSuggestions.innerHTML = '';
+  ASK_SUGGESTED_QUESTIONS.forEach((question) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ask-suggestion-chip';
+    btn.textContent = question;
+    btn.addEventListener('click', () => {
+      submitAskQuestion(question);
+    });
+    askSuggestions.appendChild(btn);
+  });
+}
+
+function updateAskCharCount() {
+  askCharCount.textContent = `${askInput.value.length} / 500`;
+}
+
+function openAskPanel() {
+  if (!askSuggestions.children.length) {
+    renderAskSuggestions();
+  }
+  updateAskCharCount();
+  askPanel.classList.remove('hidden');
+  askInput.focus();
+}
+
+function closeAskPanel() {
+  askPanel.classList.add('hidden');
+}
+
+function clearAskChat() {
+  if (isAsking) return;
+  Array.from(askMessages.children).forEach((child) => {
+    if (child !== askEmptyState) child.remove();
+  });
+  askEmptyState.classList.remove('hidden');
+  clearAskChatBtn.classList.add('hidden');
+}
+
 // Initial Boot
 updateGreeting();
 loadAllNotes();

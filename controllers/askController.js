@@ -86,6 +86,22 @@ const askNotes = async (req, res, next) => {
         data: null,
       });
     }
+    // Fetch text-only fields; never load or send media attachments
+    const notes = await Note.find()
+      .sort({ updatedAt: -1 })
+      .select('_id title content reminderAt createdAt updatedAt')
+      .lean();
+
+    if (notes.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: 'No notes available to search.',
+        data: {
+          answer: "You don't have any saved notes yet, so I can't answer that.",
+          sources: [],
+        },
+      });
+    }
   } catch (error) {
     next(error);
   }

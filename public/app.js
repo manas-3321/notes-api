@@ -1796,6 +1796,74 @@ function appendAskLoading() {
   return wrapper;
 }
 
+async function submitAskQuestion(rawQuestion) {
+  const question = rawQuestion.trim();
+  if (!question || isAsking) return;
+
+  isAsking = true;
+  askSubmitBtn.disabled = true;
+  askInput.value = '';
+  updateAskCharCount();
+
+  appendAskMessage({ role: 'user', text: question });
+  const loadingEl = appendAskLoading();
+
+  try {
+    const res = await fetch('/api/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question }),
+    });
+
+    let data = null;
+    try {
+      data = await res.json();
+    } catch {
+      data = null;
+    }
+
+    loadingEl.remove();
+
+    if (!res.ok || !data?.success) {
+      const errMsg =
+        data?.message || `Could not get an answer (HTTP ${res.status}). Please try again.`;
+      appendAskMessage({ role: 'ai', text: errMsg, isError: true });
+      return;
+    }
+
+    appendAskMessage({
+      role: 'ai',
+      text: data.data?.answer || "I couldn't find an answer in your saved notes.",
+      sources: data.data?.sources || [],
+    });
+  } catch {
+    loadingEl.remove();
+    appendAskMessage({
+      role: 'ai',
+      text: 'Network error: could not reach the server. Check your connection and try again.',
+      isError: true,
+    });
+  } finally {
+    isAsking = false;
+    askSubmitBtn.disabled = false;
+    askInput.focus();
+  }
+}
+
+askNotesBtn.addEventListener('click', openAskPanel);
+closeAskPanelBtn.addEventListener('click', closeAskPanel);
+clearAskChatBtn.addEventListener('click', clearAskChat);
+askInput.addEventListener('input', updateAskCharCount);
+
+askPanel.addEventListener('click', (e) => {
+  if (e.target === askPanel) closeAskPanel();
+});
+
+askForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  submitAskQuestion(askInput.value);
+});
+
 // Initial Boot
 updateGreeting();
 loadAllNotes();

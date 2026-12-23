@@ -1222,9 +1222,13 @@ body {
     gap: 10px;
   }
 
-  .new-note-btn {
+  .sidebar-cta-row {
     width: auto;
     margin-left: auto;
+  }
+
+  .new-note-btn {
+    width: auto;
   }
 
   .search-box {

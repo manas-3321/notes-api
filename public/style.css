@@ -1580,3 +1580,26 @@ body {
   border: 1px solid var(--border);
   display: block;
 }
+
+
+/* --- Ask Your Notes Sidebar Button & Glass Chat Panel --- */
+.sidebar-cta-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.sidebar-cta-row .new-note-btn {
+  flex: 1;
+}
+
+.ask-notes-btn {
+  flex-shrink: 0;
+  border-color: rgba(217, 160, 91, 0.35);
+  color: var(--accent);
+}
+
+.ask-notes-btn:hover:not(:disabled) {
+  background: rgba(217, 160, 91, 0.14);
+  border-color: var(--accent);
+}

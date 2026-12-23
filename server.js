@@ -4,6 +4,7 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const connectDB = require('./config/db');
 const noteRoutes = require('./routes/noteRoutes');
+const askRoutes = require('./routes/askRoutes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 // Load environment variables from .env

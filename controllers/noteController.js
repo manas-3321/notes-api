@@ -31,7 +31,8 @@ const sanitizeAttachments = (attachments) => {
       (a) =>
         a &&
         typeof a.url === 'string' &&
-        a.url.startsWith('/uploads/') &&
+        SAFE_UPLOAD_URL_RE.test(a.url) &&
+        !a.url.includes('..') &&
         ['image', 'video', 'audio'].includes(a.type) &&
         typeof a.name === 'string' &&
         typeof a.size === 'number'

@@ -1,4 +1,5 @@
 const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
@@ -15,7 +16,11 @@ const app = express();
 // Built-in and third-party middleware
 app.use(cors()); // Enable Cross-Origin Resource Sharing
 app.use(express.json()); // Parse incoming JSON request bodies
-app.use(express.static(path.join(__dirname, 'public'))); // Serve frontend files
+const clientDistPath = path.join(__dirname, 'client', 'dist');
+const staticFrontendPath = fs.existsSync(clientDistPath)
+  ? clientDistPath
+  : path.join(__dirname, 'public');
+app.use(express.static(staticFrontendPath)); // Serve React build (or fallback public/)
 app.use('/uploads', express.static(path.join(__dirname, 'uploads'))); // Serve uploaded media files
 
 // API health check route

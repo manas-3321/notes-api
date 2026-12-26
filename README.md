@@ -12,14 +12,17 @@ A full-stack personal journal and notes application with a glassmorphism UI, med
 - **Security & Validation**: Strict attachment URL path-traversal checks, 100 KB JSON body limit, 500-character AI question limit, text-only AI context (media files are never sent to Gemini), and prompt-injection grounding rules.
 
 ## Tech Stack
-- **Backend**: Node.js, Express 4, MongoDB, Mongoose, Multer, dotenv, cors
-- **Frontend**: Vanilla HTML5, CSS3 (Glassmorphism), JavaScript (ES6+), Web Audio API, MediaRecorder API
+- **MongoDB & Mongoose**: Document database and schema modeling
+- **Express 4**: REST API and static asset serving
+- **React 19 & Vite**: Component-based frontend (`client/`) with Glassmorphism CSS, Web Audio API, and MediaRecorder API
+- **Node.js**: Server runtime (`dotenv`, `cors`, `multer`)
 - **AI**: Google Gemini API (`generateContent` via server-side `fetch`, `GEMINI_API_KEY` kept in `.env`)
 
 ## Setup Steps
-1. **Install dependencies**:
+1. **Install dependencies** (backend + React client):
    ```bash
    npm install
+   npm run client:install
    ```
 2. **Configure environment variables**:
    Copy `.env.example` to `.env` and fill in your values:
@@ -30,9 +33,18 @@ A full-stack personal journal and notes application with a glassmorphism UI, med
    GEMINI_MODEL=gemini-3.5-flash-lite
    ```
    *(The core Notes app works without `GEMINI_API_KEY`; only the "Ask your notes" feature requires it.)*
-3. **Start the server**:
+3. **Run in development** (two terminals):
    ```bash
+   # Terminal 1: Express API (http://localhost:5000)
    npm run dev
+
+   # Terminal 2: Vite + React dev server (http://localhost:5173, proxies /api & /uploads)
+   npm run client:dev
+   ```
+4. **Or build & serve production bundle from Express**:
+   ```bash
+   npm run build
+   npm start
    ```
    Open `http://localhost:5000` in your browser.
 

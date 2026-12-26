@@ -1,19 +1,20 @@
 # Notes — Personal Journal & AI Notes App
 
-A full-stack personal journal and notes application with glassmorphism UI, media attachments, voice notes, reminders, and an **Ask your notes** AI assistant powered by Google Gemini.
+A full-stack personal journal and notes application with a glassmorphism UI, media attachments, in-browser voice notes, scheduled reminders, and an **Ask your notes** AI assistant powered by Google Gemini.
 
 ## Features
 - **Notes CRUD & 5-Second Undo Delete**: Create, edit, and delete notes with instant toast feedback and a 5-second undo window.
 - **Search, `#tags`, Pins & Pagination**: Filter by keyword, hashtag, or 12-week writing activity heatmap day; pin important notes; switch between Masonry Grid and List views with configurable pagination.
-- **Media Attachments & Voice Recorder**: Upload images (max 5 MB), audio (max 20 MB), and video (max 50 MB) via picker, drag-and-drop, or clipboard paste, or record voice notes directly in the browser.
-- **Reminders & Alarms**: Schedule optional `datetime-local` reminders with Web Audio chimes, browser notifications, snooze, and dismiss.
-- **Ask Your Notes (AI)**: Glass chat panel (accessible from the sidebar or `Ctrl+K` command palette) that answers questions strictly from your saved text notes, dates, and reminders, with clickable source links.
+- **Media Attachments & Voice Recorder**: Upload images (max 5 MB), audio (max 20 MB), and video (max 50 MB) via file picker, drag-and-drop, or clipboard paste, or record voice notes directly in the browser.
+- **Reminders & Alarms**: Schedule optional `datetime-local` reminders with Web Audio chimes, browser notifications, 10-minute snooze, and dismiss.
+- **Ask Your Notes (AI)**: Glass chat panel (accessible from the sidebar **Ask** button or `Ctrl+K` command palette) with suggested questions, loading indicator, and clickable source links—grounded strictly in your saved note titles, text, dates, and reminders.
 - **Dark & Light Themes**: Warm amber glassmorphism in both dark and light modes, responsive down to mobile widths.
+- **Security & Validation**: Strict attachment URL path-traversal checks, 100 KB JSON body limit, 500-character AI question limit, text-only AI context (media files are never sent to Gemini), and prompt-injection grounding rules.
 
 ## Tech Stack
 - **Backend**: Node.js, Express 4, MongoDB, Mongoose, Multer, dotenv, cors
 - **Frontend**: Vanilla HTML5, CSS3 (Glassmorphism), JavaScript (ES6+), Web Audio API, MediaRecorder API
-- **AI**: Google Gemini API (`generateContent` via `fetch`, server-side only)
+- **AI**: Google Gemini API (`generateContent` via server-side `fetch`, `GEMINI_API_KEY` kept in `.env`)
 
 ## Setup Steps
 1. **Install dependencies**:
@@ -28,9 +29,28 @@ A full-stack personal journal and notes application with glassmorphism UI, media
    GEMINI_API_KEY=your_gemini_api_key_here
    GEMINI_MODEL=gemini-3.5-flash-lite
    ```
-   *(The app works without `GEMINI_API_KEY`; only the "Ask your notes" feature requires it.)*
+   *(The core Notes app works without `GEMINI_API_KEY`; only the "Ask your notes" feature requires it.)*
 3. **Start the server**:
    ```bash
    npm run dev
    ```
    Open `http://localhost:5000` in your browser.
+
+## API Endpoints
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/api/health` | Health check |
+| `POST` | `/api/notes` | Create a new note |
+| `GET` | `/api/notes` | List notes (newest first, supports `?search=`, `?page=`, `?limit=`) |
+| `GET` | `/api/notes/:id` | Get a single note by ID |
+| `PUT` | `/api/notes/:id` | Update a note by ID |
+| `DELETE` | `/api/notes/:id` | Delete a note and its uploaded attachments |
+| `POST` | `/api/notes/upload` | Upload media files (`files`, up to 10 per request) |
+| `DELETE` | `/api/notes/upload/:filename` | Delete an uploaded media file |
+| `POST` | `/api/ask` | Ask a question grounded in saved text notes (`{ "question": "..." }`) |
+
+## Keyboard Shortcuts
+- `Ctrl+K` / `Cmd+K`: Open command palette (search notes, run actions, or open **Ask your notes**)
+- `/`: Focus sidebar search input
+- `Ctrl+Enter` / `Cmd+Enter`: Save note inside the editor
+- `Esc`: Close active modal, lightbox, command palette, or Ask panel

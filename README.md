@@ -1,6 +1,39 @@
 # Notes — Personal Journal & AI Notes App
 
-A full-stack personal journal and notes application with a glassmorphism UI, media attachments, in-browser voice notes, scheduled reminders, and an **Ask your notes** AI assistant powered by Google Gemini.
+A full-stack personal journal and notes application built with **MongoDB**, **Express.js**, **React**, and **Node.js**, featuring a glassmorphism UI, media attachments, in-browser voice notes, scheduled reminders, and an **Ask your notes** AI assistant powered by Google Gemini.
+
+## Objectives
+- Build a RESTful Notes API using Express.js and MongoDB (Mongoose) with full CRUD operations, search, pagination, and media uploads.
+- Provide a responsive React + Vite frontend with dark/light glassmorphism themes, voice recording, reminders, and AI-assisted note querying.
+- Maintain a clean, modular `backend/` and `frontend/` repository structure with proper `.gitignore` configuration.
+
+## Project Structure
+```text
+notes-api/
+├── backend/                # Express.js server, MongoDB models, controllers, routes & middleware
+│   ├── config/             # MongoDB connection configuration (db.js)
+│   ├── controllers/        # Request handlers for notes and AI queries
+│   ├── middleware/         # Error handling and Multer file upload middleware
+│   ├── models/             # Mongoose schemas (Note.js)
+│   ├── public/             # Fallback static frontend
+│   ├── routes/             # Express API routes (noteRoutes.js, askRoutes.js)
+│   ├── .env.example        # Sample environment variables
+│   ├── package.json        # Backend dependencies and scripts
+│   └── server.js           # Express application entry point
+├── frontend/               # React 19 + Vite client application
+│   ├── src/                # Components, styles, and utility functions
+│   ├── index.html          # HTML entry point
+│   ├── package.json        # Frontend dependencies and scripts
+│   └── vite.config.js      # Vite configuration with API/uploads proxy
+├── .gitignore              # Excluded files (node_modules, .env, dist, uploads, etc.)
+└── README.md               # Project documentation
+```
+
+## Technologies & Dependencies
+- **Database**: MongoDB & Mongoose (`^8.9.5`)
+- **Backend**: Node.js, Express (`^4.21.2`), `cors` (`^2.8.5`), `dotenv` (`^16.4.7`), `multer` (`^2.5.0`), `nodemon` (`^3.1.9` dev)
+- **Frontend**: React (`^19.0.0`), React DOM (`^19.0.0`), Vite (`^6.2.0`), `@vitejs/plugin-react` (`^4.3.4`), Glassmorphism CSS, Web Audio API, MediaRecorder API
+- **AI**: Google Gemini API (`generateContent` via server-side `fetch`, `GEMINI_API_KEY` stored in `.env`)
 
 ## Features
 - **Notes CRUD & 5-Second Undo Delete**: Create, edit, and delete notes with instant toast feedback and a 5-second undo window.
@@ -11,21 +44,24 @@ A full-stack personal journal and notes application with a glassmorphism UI, med
 - **Dark & Light Themes**: Warm amber glassmorphism in both dark and light modes, responsive down to mobile widths.
 - **Security & Validation**: Strict attachment URL path-traversal checks, 100 KB JSON body limit, 500-character AI question limit, text-only AI context (media files are never sent to Gemini), and prompt-injection grounding rules.
 
-## Tech Stack
-- **MongoDB & Mongoose**: Document database and schema modeling
-- **Express 4**: REST API and static asset serving
-- **React 19 & Vite**: Component-based frontend (`client/`) with Glassmorphism CSS, Web Audio API, and MediaRecorder API
-- **Node.js**: Server runtime (`dotenv`, `cors`, `multer`)
-- **AI**: Google Gemini API (`generateContent` via server-side `fetch`, `GEMINI_API_KEY` kept in `.env`)
-
-## Setup Steps
-1. **Install dependencies** (backend + React client):
+## Installation Instructions
+1. **Clone the repository**:
    ```bash
-   npm install
-   npm run client:install
+   git clone https://github.com/manas-3321/notes-api.git
+   cd notes-api
    ```
-2. **Configure environment variables**:
-   Copy `.env.example` to `.env` and fill in your values:
+2. **Install backend dependencies**:
+   ```bash
+   cd backend
+   npm install
+   ```
+3. **Install frontend dependencies**:
+   ```bash
+   cd ../frontend
+   npm install
+   ```
+4. **Configure environment variables**:
+   Copy `backend/.env.example` to `backend/.env` and fill in your values:
    ```env
    PORT=5000
    MONGO_URI=mongodb://127.0.0.1:27017/notes_app
@@ -33,20 +69,29 @@ A full-stack personal journal and notes application with a glassmorphism UI, med
    GEMINI_MODEL=gemini-3.5-flash-lite
    ```
    *(The core Notes app works without `GEMINI_API_KEY`; only the "Ask your notes" feature requires it.)*
-3. **Run in development** (two terminals):
-   ```bash
-   # Terminal 1: Express API (http://localhost:5000)
-   npm run dev
 
-   # Terminal 2: Vite + React dev server (http://localhost:5173, proxies /api & /uploads)
-   npm run client:dev
-   ```
-4. **Or build & serve production bundle from Express**:
-   ```bash
-   npm run build
-   npm start
-   ```
-   Open `http://localhost:5000` in your browser.
+## Steps to Execute the Project
+### Development Mode (Two Terminals)
+```bash
+# Terminal 1: Express API (http://localhost:5000)
+cd backend
+npm run dev
+
+# Terminal 2: Vite + React dev server (http://localhost:5173, proxies /api & /uploads)
+cd frontend
+npm run dev
+```
+Open `http://localhost:5173` in your browser.
+
+### Production Mode (Served from Express)
+```bash
+cd frontend
+npm run build
+
+cd ../backend
+npm start
+```
+Open `http://localhost:5000` in your browser.
 
 ## API Endpoints
 | Method | Endpoint | Description |

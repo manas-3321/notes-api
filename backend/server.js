@@ -16,9 +16,9 @@ const app = express();
 // Built-in and third-party middleware
 app.use(cors()); // Enable Cross-Origin Resource Sharing
 app.use(express.json()); // Parse incoming JSON request bodies
-const clientDistPath = path.join(__dirname, 'client', 'dist');
-const staticFrontendPath = fs.existsSync(clientDistPath)
-  ? clientDistPath
+const frontendDistPath = path.join(__dirname, '..', 'frontend', 'dist');
+const staticFrontendPath = fs.existsSync(frontendDistPath)
+  ? frontendDistPath
   : path.join(__dirname, 'public');
 app.use(express.static(staticFrontendPath)); // Serve React build (or fallback public/)
 app.use('/uploads', express.static(path.join(__dirname, 'uploads'))); // Serve uploaded media files

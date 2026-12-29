@@ -1,13 +1,20 @@
 # Dependencies
 node_modules/
-client/node_modules/
-client/dist/
+backend/node_modules/
+frontend/node_modules/
+
+# Build output
+frontend/dist/
 
 # Uploaded media files
-uploads/
+backend/uploads/
 
 # Environment variables
 .env
+backend/.env
+
+# Presentation / local docs
+*.pptx
 
 # Logs
 npm-debug.log*
